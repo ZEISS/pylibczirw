@@ -1,0 +1,64 @@
+{% set name = "pylibczirw" %}
+{% set version = "7.0.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  git_url: https://github.com/ZEISS/pylibczirw.git
+  git_rev: v{{ version }}
+  git_depth: -1
+  git_submodules: true
+
+build:
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  skip: true  # [py<311 or py>=315]
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    - cmake
+    - ninja
+    - make  # [unix]
+  host:
+    - python
+    - pip
+    - setuptools
+    - packaging
+    - numpy
+    - pybind11
+    - eigen
+    - libcurl
+    - openssl
+    - zlib
+  run:
+    - python >=3.11,<3.15
+    - numpy
+    - cmake
+    - xmltodict
+    - validators
+    - packaging
+
+test:
+  imports:
+    - pylibCZIrw
+    - pylibCZIrw.czi
+  commands:
+    - python -c "from pylibCZIrw import czi; assert czi is not None"
+
+about:
+  home: https://github.com/ZEISS/pylibczirw
+  summary: A Python wrapper around libCZI with reading and writing functionality
+  description: |
+    pylibCZIrw provides Python read and write access to CZI documents using
+    the cross-platform libCZI C++ library.
+  license: LGPL-3.0-or-later
+  license_file: COPYING.LESSER
+  dev_url: https://github.com/ZEISS/pylibczirw
+
+extra:
+  recipe-maintainers:
+    - sebi06
